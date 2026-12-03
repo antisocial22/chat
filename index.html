@@ -4,304 +4,1027 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-darkest: #1e1f22;
-      --bg-sidebar: #2b2d31;
-      --bg-chat: #313338;
-      --bg-input: #383a40;
-      --bg-hover: #35373c;
-      --accent: #5865f2;
-      --accent-hover: #4752c4;
-      --grad-start: #313338;
-      --grad-end: #232428;
-      --grad-angle: 160deg;
-      --text-main: #f2f3f5;
-      --text-muted: #949ba4;
-      --danger: #da373c;
-      --online: #23a55a;
+      --surface-0: #0c0d10;
+      --surface-1: #121418;
+      --surface-2: #181b20;
+      --surface-3: #20242b;
+      --surface-hover: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+
+      --grad-start: #121418;
+      --grad-end: #0d0f13;
+      --grad-angle: 165deg;
+
+      --text-1: #f3f4f6;
+      --text-2: #9ca3af;
+      --text-3: #6b7280;
+
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --success: #22c55e;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg-darkest); color: var(--text-main); height: 100vh; overflow: hidden; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--surface-0);
+      color: var(--text-1);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* SCROLLBARS */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.22); }
 
     /* AUTH SCREEN */
     #auth-screen {
-      display: flex; align-items: center; justify-content: center; height: 100vh;
-      background: radial-gradient(circle at top left, var(--accent), var(--bg-darkest) 65%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+        var(--surface-0);
     }
-    .auth-card {
-      background: var(--bg-chat); padding: 32px; border-radius: 12px; width: 100%; max-width: 400px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
-    .auth-card h2 { text-align: center; margin-bottom: 6px; }
-    .auth-card p.sub { text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
-    .form-group input[type="text"],
-    .form-group input[type="password"] {
-      width: 100%; padding: 10px 12px; border-radius: 6px; border: none;
-      background: var(--bg-darkest); color: var(--text-main); font-size: 15px; outline: none;
-    }
-    .form-group input:focus { outline: 2px solid var(--accent); }
-    .color-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-    .color-row label { margin-bottom: 0; flex: 1; }
-    input[type="color"] {
-      width: 48px; height: 34px; border: none; border-radius: 6px;
-      background: var(--bg-darkest); cursor: pointer; padding: 2px;
-    }
-    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    .gradient-preview {
-      height: 54px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
-      background: linear-gradient(var(--grad-angle), var(--grad-start), var(--grad-end));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 14px;
-    }
-    .hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-    .btn {
-      width: 100%; padding: 11px; border: none; border-radius: 6px; background: var(--accent);
-      color: white; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.15s;
-    }
-    .btn:hover { background: var(--accent-hover); }
-    .toggle-auth { text-align: center; margin-top: 14px; font-size: 13px; color: var(--text-muted); }
-    .toggle-auth span { color: #00a8fc; cursor: pointer; }
-    .error-msg { color: #fa777c; font-size: 13px; margin-bottom: 12px; text-align: center; min-height: 18px; }
 
-    /* MAIN APP LAYOUT */
-    #app-screen { display: none; height: 100vh; grid-template-columns: 250px 1fr; }
+    .auth-box {
+      width: 100%;
+      max-width: 368px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+
+    .auth-brand .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .auth-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      margin-bottom: 4px;
+    }
+
+    .auth-sub {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+
+    .field input[type="text"],
+    .field input[type="password"] {
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      background: var(--surface-0);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-1);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-3);
+      margin-top: 5px;
+    }
+
+    .auth-error {
+      min-height: 18px;
+      font-size: 12.5px;
+      color: #f87171;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-full { width: 100%; height: 38px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-2);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--text-1);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.22);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .auth-switch {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    .auth-switch button {
+      background: none;
+      border: none;
+      color: var(--text-1);
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* APP SHELL */
+    #app-screen {
+      display: none;
+      height: 100vh;
+      grid-template-columns: 244px minmax(0, 1fr) auto;
+    }
 
     /* SIDEBAR */
-    .sidebar { background: var(--bg-sidebar); display: flex; flex-direction: column; border-right: 1px solid #1f2023; }
-    .server-header {
-      padding: 16px; font-weight: 700; font-size: 16px; border-bottom: 1px solid #1f2023;
-      display: flex; justify-content: space-between; align-items: center;
+    .sidebar {
+      background: var(--surface-1);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
     }
-    .header-actions { display: flex; gap: 6px; }
+
+    .sidebar-top {
+      height: 48px;
+      padding: 0 12px 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .app-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .icon-btn {
-      background: var(--bg-input); color: var(--text-main); border: none; width: 28px; height: 28px;
-      border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1;
-      display: flex; align-items: center; justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
-    .icon-btn:hover { background: var(--accent); }
-    .channels-list { flex: 1; overflow-y: auto; padding: 12px 8px; }
-    .category-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); padding: 0 8px 6px; }
-    .channel-item {
-      padding: 8px 10px; border-radius: 6px; color: var(--text-muted); cursor: pointer;
-      display: flex; align-items: center; gap: 8px; margin-bottom: 2px; font-weight: 500;
-    }
-    .channel-item:hover { background: var(--bg-hover); color: var(--text-main); }
-    .channel-item.active { background: #404249; color: white; }
 
-    /* USER PROFILE FOOTER */
-    .user-panel {
-      background: #232428; padding: 10px; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    .icon-btn:hover,
+    .icon-btn.active {
+      background: var(--surface-hover);
+      color: var(--text-1);
+      border-color: var(--border);
     }
-    .user-info { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px; border-radius: 6px; flex: 1; min-width: 0; }
-    .user-info:hover { background: var(--bg-hover); }
+
+    .channels-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 8px;
+    }
+
+    .section-heading {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      padding: 4px 8px 6px;
+    }
+
+    .room-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      margin-bottom: 1px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 450;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .room-item:hover {
+      background: var(--surface-hover);
+      color: var(--text-1);
+    }
+
+    .room-item.active {
+      background: var(--surface-3);
+      color: var(--text-1);
+      font-weight: 500;
+      border-color: var(--border);
+    }
+
+    .room-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .room-prefix {
+      color: var(--text-3);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .room-count {
+      font-size: 11px;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+
+    /* USER FOOTER */
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      background: var(--surface-0);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .me-trigger {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-1);
+      cursor: pointer;
+      min-width: 0;
+      flex: 1;
+      text-align: left;
+      transition: background-color 0.12s ease;
+    }
+
+    .me-trigger:hover { background: var(--surface-hover); }
+
     .avatar {
-      width: 36px; height: 36px; border-radius: 50%; background: var(--accent);
-      object-fit: cover; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      object-fit: cover;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-1);
+      flex-shrink: 0;
     }
-    .username-tag { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status-tag { font-size: 11px; color: var(--online); }
-    .panel-btn {
-      background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; font-size: 13px; border-radius: 5px;
-    }
-    .panel-btn:hover { background: var(--bg-hover); color: var(--text-main); }
-    .logout-btn:hover { color: var(--danger); }
 
-    /* CHAT AREA */
-    .chat-area {
+    .avatar-sm {
+      width: 26px;
+      height: 26px;
+      font-size: 11px;
+    }
+
+    .me-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .me-name {
+      font-size: 13px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .me-sub {
+      font-size: 11px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* CHAT MAIN PANE */
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
       background: linear-gradient(var(--grad-angle), var(--grad-start), var(--grad-end));
-      display: flex; flex-direction: column; height: 100vh;
     }
+
     .chat-header {
-      padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); font-weight: 700;
-      display: flex; align-items: center; justify-content: space-between;
-      background: rgba(0,0,0,0.15);
+      height: 48px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(12, 13, 16, 0.45);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
     }
-    .chat-room-title { display: flex; align-items: center; gap: 8px; }
-    .chat-header span.hash { color: var(--text-muted); font-size: 20px; }
-    .messages-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-    .msg { display: flex; gap: 14px; align-items: flex-start; }
-    .msg-content { flex: 1; }
-    .msg-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; }
-    .msg-author { font-weight: 600; font-size: 15px; }
-    .msg-time { font-size: 11px; color: var(--text-muted); }
-    .msg-text { font-size: 15px; line-height: 1.4; color: #dbdee1; word-break: break-word; }
 
-    .chat-input-wrap { padding: 0 20px 20px; }
-    .chat-form {
-      background: var(--bg-input); border-radius: 8px; padding: 10px 16px; display: flex; gap: 10px;
-      border: 1px solid rgba(255,255,255,0.06);
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
-    .chat-form input {
-      flex: 1; background: transparent; border: none; color: var(--text-main); font-size: 15px; outline: none;
-    }
-    .chat-form button {
-      background: var(--accent); color: white; border: none; padding: 6px 14px; border-radius: 5px; cursor: pointer; font-weight: 600;
-    }
-    .chat-form button:hover { background: var(--accent-hover); }
 
-    /* MODAL */
+    .chat-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      background: rgba(255, 255, 255, 0.03);
+      flex-shrink: 0;
+    }
+
+    .chat-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* MESSAGES */
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 300px;
+      color: var(--text-3);
+      font-size: 13px;
+    }
+
+    .msg-group {
+      display: flex;
+      gap: 12px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+    }
+
+    .msg-group:first-child { margin-top: 0; }
+    .msg-group:hover { background: rgba(255, 255, 255, 0.025); }
+
+    .msg-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .msg-author {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .msg-line {
+      font-size: 14px;
+      line-height: 1.48;
+      color: #e5e7eb;
+      word-break: break-word;
+      padding: 1px 0;
+    }
+
+    .msg-line.continued {
+      padding-left: 42px;
+      padding-top: 1px;
+      padding-bottom: 1px;
+    }
+
+    .msg-line.continued:hover {
+      background: rgba(255, 255, 255, 0.025);
+      border-radius: 4px;
+    }
+
+    /* COMPOSER */
+    .composer-wrap {
+      padding: 0 20px 18px;
+      flex-shrink: 0;
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 6px 6px 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .composer:focus-within {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.03);
+    }
+
+    .composer input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-1);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .composer input::placeholder { color: var(--text-3); }
+
+    /* RIGHT MEMBERS & GROUP PANEL */
+    .members-drawer {
+      width: 236px;
+      background: var(--surface-1);
+      border-left: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .members-drawer.open { display: flex; }
+
+    .drawer-header {
+      height: 48px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-2);
+      flex-shrink: 0;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 6px;
+      border-radius: var(--radius-sm);
+    }
+
+    .member-row:hover { background: var(--surface-hover); }
+
+    .member-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .member-name {
+      font-size: 13px;
+      color: var(--text-1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .member-role {
+      font-size: 10.5px;
+      color: var(--text-3);
+    }
+
+    .drawer-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* MODALS */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-      align-items: center; justify-content: center; z-index: 100;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(2px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
-    .modal { background: var(--bg-chat); padding: 24px; border-radius: 10px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .modal h3 { margin-bottom: 14px; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
-    .btn-secondary { background: var(--bg-input); }
-    .btn-secondary:hover { background: var(--bg-hover); }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .color-row label {
+      font-size: 13px;
+      color: var(--text-2);
+      margin: 0;
+    }
+
+    input[type="color"] {
+      width: 36px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .gradient-swatch {
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: linear-gradient(var(--grad-angle), var(--grad-start), var(--grad-end));
+      margin-bottom: 14px;
+    }
+
+    .pfp-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .pfp-preview-wrap .avatar {
+      width: 48px;
+      height: 48px;
+      font-size: 16px;
+    }
+
+    input[type="file"] {
+      font-size: 12.5px;
+      color: var(--text-2);
+      width: 100%;
+    }
+
+    @media (max-width: 780px) {
+      #app-screen { grid-template-columns: 64px minmax(0, 1fr) auto; }
+      .app-name, .section-heading, .room-label span:not(.room-prefix), .room-count, .me-meta, #open-theme-footer-btn {
+        display: none;
+      }
+      .sidebar-top { justify-content: center; padding: 0 6px; }
+      .top-actions { gap: 2px; }
+      .room-item { justify-content: center; padding: 8px 0; }
+      .sidebar-footer { flex-direction: column; padding: 8px 4px; }
+      .me-trigger { justify-content: center; padding: 2px; flex: none; }
+      .members-drawer { position: fixed; right: 0; top: 0; z-index: 30; box-shadow: -8px 0 24px rgba(0,0,0,0.45); }
+    }
   </style>
 </head>
 <body>
 
-  <!-- LOGIN / SIGNUP SCREEN -->
-  <div id="auth-screen">
-    <div class="auth-card">
-      <h2 id="auth-title">Welcome back!</h2>
-      <p class="sub" id="auth-subtitle">Sign in to Chat with your username.</p>
-      <div class="error-msg" id="auth-error"></div>
+  <!-- AUTH -->
+  <section id="auth-screen">
+    <div class="auth-box">
+      <div class="auth-brand">
+        <span class="dot"></span>
+        <span>Chat</span>
+      </div>
+      <h1 class="auth-title" id="auth-title">Sign in</h1>
+      <p class="auth-sub" id="auth-sub">Enter your lowercase username and password.</p>
+
+      <div class="auth-error" id="auth-error"></div>
 
       <form id="auth-form">
-        <div class="form-group">
-          <label>Username</label>
-          <input type="text" id="username-input" placeholder="e.g. steve_99" autocomplete="off" required />
-          <div class="hint" id="username-hint" style="display:none;">Lowercase letters, numbers, and underscores only (3–16 chars).</div>
+        <div class="field">
+          <label for="username-input">Username</label>
+          <input type="text" id="username-input" class="mono" placeholder="alex_01" autocomplete="username" required />
+          <div class="field-hint" id="username-hint" style="display:none;">3–16 characters: lowercase a–z, 0–9, underscore.</div>
         </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="password-input" placeholder="••••••••" required />
+
+        <div class="field">
+          <label for="password-input">Password</label>
+          <input type="password" id="password-input" placeholder="••••••••" autocomplete="current-password" required />
         </div>
-        <button type="submit" class="btn" id="auth-submit-btn">Log In</button>
+
+        <button type="submit" class="btn btn-primary btn-full" id="auth-submit">Continue</button>
       </form>
 
-      <div class="toggle-auth">
-        <span id="toggle-auth-btn">Need an account? Sign up</span>
+      <div class="auth-switch">
+        <span id="auth-switch-text">No account yet?</span>
+        <button type="button" id="auth-switch-btn">Create one</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- MAIN CHAT SCREEN -->
-  <div id="app-screen">
+  <!-- APP -->
+  <section id="app-screen">
     <aside class="sidebar">
-      <div class="server-header">
-        <span>Chat</span>
-        <div class="header-actions">
-          <button class="icon-btn" id="open-theme-btn" title="Customize Colors & Gradient">🎨</button>
-          <button class="icon-btn" id="open-group-modal" title="Create Group Chat">+</button>
+      <div class="sidebar-top">
+        <span class="app-name">Chat</span>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="open-theme-top" title="Color & gradient">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="open-create-group" title="New channel or group">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
         </div>
       </div>
 
-      <div class="channels-list">
-        <div class="category-label">Channels & Group Chats</div>
-        <div id="rooms-container"></div>
+      <div class="channels-scroll">
+        <div class="section-heading">Rooms</div>
+        <div id="rooms-list"></div>
       </div>
 
-      <div class="user-panel">
-        <div class="user-info" id="open-pfp-modal" title="Click to change profile picture">
-          <img id="my-avatar-img" class="avatar" style="display:none;" />
-          <div id="my-avatar-fallback" class="avatar">?</div>
-          <div>
-            <div class="username-tag" id="my-username">loading...</div>
-            <div class="status-tag">● Online</div>
+      <div class="sidebar-footer">
+        <button type="button" class="me-trigger" id="open-pfp-btn" title="Change avatar">
+          <img id="my-avatar-img" class="avatar" alt="" style="display:none;" />
+          <span id="my-avatar-init" class="avatar">?</span>
+          <div class="me-meta">
+            <div class="me-name mono" id="my-username">—</div>
+            <div class="me-sub"><span class="status-dot"></span><span>online</span></div>
           </div>
-        </div>
-        <button class="panel-btn" id="open-theme-footer-btn" title="Colors & Gradient">🎨</button>
-        <button class="panel-btn logout-btn" id="logout-btn">Log out</button>
+        </button>
+        <button type="button" class="icon-btn" id="open-theme-footer-btn" title="Color & gradient">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="logout-btn" title="Sign out">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
       </div>
     </aside>
 
-    <main class="chat-area">
-      <div class="chat-header">
-        <div class="chat-room-title">
-          <span class="hash">#</span>
-          <span id="current-room-name">general</span>
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <span class="room-prefix mono" id="header-prefix">#</span>
+          <span class="chat-title mono" id="header-room-name">general</span>
+          <span class="badge" id="header-room-badge">public</span>
         </div>
-      </div>
+        <div class="chat-header-right">
+          <button type="button" class="icon-btn" id="toggle-members-btn" title="Members & group settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </button>
+        </div>
+      </header>
 
-      <div class="messages-box" id="messages-box"></div>
+      <div class="messages-scroll" id="messages-scroll"></div>
 
-      <div class="chat-input-wrap">
-        <form class="chat-form" id="message-form">
+      <div class="composer-wrap">
+        <form class="composer" id="message-form">
           <input type="text" id="message-input" placeholder="Message #general" autocomplete="off" required />
-          <button type="submit">Send</button>
+          <button type="submit" class="btn btn-primary btn-sm">Send</button>
         </form>
       </div>
     </main>
-  </div>
 
-  <!-- COLOR & GRADIENT CUSTOMIZER MODAL -->
-  <div class="modal-backdrop" id="theme-modal">
-    <div class="modal">
-      <h3>Chat Color & Gradient</h3>
-      <div class="gradient-preview" id="gradient-preview">Live Gradient Preview</div>
-
-      <div class="form-group color-row">
-        <label>Accent Color (Buttons & Highlights)</label>
-        <input type="color" id="accent-color-input" value="#5865f2" />
-      </div>
-      <div class="form-group color-row">
-        <label>Gradient Start Color</label>
-        <input type="color" id="grad-start-input" value="#313338" />
-      </div>
-      <div class="form-group color-row">
-        <label>Gradient End Color</label>
-        <input type="color" id="grad-end-input" value="#232428" />
-      </div>
-      <div class="form-group">
-        <label>Gradient Angle (<span id="angle-readout">160</span>°)</label>
-        <input type="range" id="grad-angle-input" min="0" max="360" value="160" />
+    <!-- RIGHT DRAWER: MEMBERS & GROUP CONTROLS -->
+    <aside class="members-drawer" id="members-drawer">
+      <div class="drawer-header">
+        <span>Members</span>
+        <button type="button" class="icon-btn" id="close-drawer-btn" title="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
-      <div class="modal-actions">
-        <button class="btn btn-secondary" id="reset-theme-btn">Reset</button>
-        <button class="btn btn-secondary" id="close-theme-btn">Cancel</button>
-        <button class="btn" id="save-theme-btn">Save</button>
-      </div>
-    </div>
-  </div>
+      <div class="drawer-body">
+        <div id="members-list"></div>
 
-  <!-- CREATE GROUP CHAT MODAL -->
+        <div id="add-member-box" style="display:none;">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="add-member-input">Add username</label>
+            <input type="text" id="add-member-input" class="mono" placeholder="friend_name" style="height:32px;font-size:12.5px;" />
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm btn-full" id="add-member-btn">Add to group</button>
+        </div>
+      </div>
+
+      <div class="drawer-footer" id="room-actions-footer" style="display:none;">
+        <button type="button" class="btn btn-ghost btn-sm btn-full" id="leave-group-btn" style="display:none;">Leave group</button>
+        <button type="button" class="btn btn-danger btn-sm btn-full" id="delete-group-btn" style="display:none;">Delete group chat</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- MODAL: CREATE GROUP / CHANNEL -->
   <div class="modal-backdrop" id="group-modal">
     <div class="modal">
-      <h3>Create Group Chat</h3>
-      <div class="form-group">
-        <label>Group Name (no capitals)</label>
-        <input type="text" id="new-room-name" placeholder="e.g. ap-physics-study" />
+      <div class="modal-head">
+        <h3>New room</h3>
+        <button type="button" class="icon-btn" id="close-group-modal">✕</button>
       </div>
-      <div class="form-group">
-        <label>Invite Usernames (comma separated, leave blank for public)</label>
-        <input type="text" id="new-room-members" placeholder="alex, notch, sarah" />
+
+      <div class="field">
+        <label for="new-room-name">Room name</label>
+        <input type="text" id="new-room-name" class="mono" placeholder="study-group" />
+        <div class="field-hint">Lowercase letters, numbers, hyphens, or underscores.</div>
       </div>
+
+      <div class="field">
+        <label for="new-room-members">Invite usernames (comma-separated)</label>
+        <input type="text" id="new-room-members" class="mono" placeholder="leave empty for public" />
+        <div class="field-hint">Adding usernames makes this a private group chat.</div>
+      </div>
+
       <div class="modal-actions">
-        <button class="btn btn-secondary" id="close-group-modal">Cancel</button>
-        <button class="btn" id="create-room-btn">Create</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="cancel-group-btn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirm-create-group">Create</button>
       </div>
     </div>
   </div>
 
-  <!-- PROFILE PICTURE MODAL -->
+  <!-- MODAL: THEME & GRADIENT -->
+  <div class="modal-backdrop" id="theme-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Appearance</h3>
+        <button type="button" class="icon-btn" id="close-theme-modal">✕</button>
+      </div>
+
+      <div class="gradient-swatch" id="theme-swatch"></div>
+
+      <div class="color-row">
+        <label for="theme-accent">Accent</label>
+        <input type="color" id="theme-accent" value="#6366f1" />
+      </div>
+      <div class="color-row">
+        <label for="theme-grad-start">Gradient top</label>
+        <input type="color" id="theme-grad-start" value="#121418" />
+      </div>
+      <div class="color-row">
+        <label for="theme-grad-end">Gradient bottom</label>
+        <input type="color" id="theme-grad-end" value="#0d0f13" />
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label for="theme-angle">Angle: <span class="mono" id="theme-angle-val">165</span>°</label>
+        <input type="range" id="theme-angle" min="0" max="360" value="165" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="reset-theme-btn">Default</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="cancel-theme-btn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="save-theme-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROFILE PICTURE -->
   <div class="modal-backdrop" id="pfp-modal">
     <div class="modal">
-      <h3>Update Profile Picture</h3>
-      <div class="form-group">
-        <label>Choose an image</label>
-        <input type="file" id="pfp-file-input" accept="image/*" />
+      <div class="modal-head">
+        <h3>Profile picture</h3>
+        <button type="button" class="icon-btn" id="close-pfp-modal">✕</button>
       </div>
+
+      <div class="pfp-preview-wrap">
+        <img id="pfp-preview-img" class="avatar" alt="" style="display:none;" />
+        <span id="pfp-preview-init" class="avatar">?</span>
+        <div class="field" style="margin:0;flex:1;">
+          <input type="file" id="pfp-file" accept="image/*" />
+        </div>
+      </div>
+
       <div class="modal-actions">
-        <button class="btn btn-secondary" id="close-pfp-modal">Cancel</button>
-        <button class="btn" id="save-pfp-btn">Save Avatar</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="remove-pfp-btn">Remove</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="cancel-pfp-btn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="save-pfp-btn">Save</button>
       </div>
     </div>
   </div>
 
-  <!-- FIREBASE SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, set, get, push, onValue, off, serverTimestamp, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      push,
+      remove,
+      update,
+      onValue,
+      off,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB7riz2Ft9DRMhBxOItQDtkYCD9dVe8EBE",
@@ -314,26 +1037,28 @@
     };
 
     const DEFAULT_THEME = {
-      accent: "#5865f2",
-      gradStart: "#313338",
-      gradEnd: "#232428",
-      gradAngle: 160
+      accent: "#6366f1",
+      gradStart: "#121418",
+      gradEnd: "#0d0f13",
+      gradAngle: 165
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // State
+    // App State
     let isSignUp = false;
     let currentUser = null;
     let currentUsername = "";
-    let usersCache = {};
+    let usersMap = {};
+    let roomsMap = {};
     let activeRoomId = "general";
     let activeMessagesRef = null;
-    let activeTheme = { ...DEFAULT_THEME };
+    let currentTheme = { ...DEFAULT_THEME };
+    let pendingAvatarDataUrl = null;
 
-    // Elements
+    // DOM Refs
     const authScreen = document.getElementById("auth-screen");
     const appScreen = document.getElementById("app-screen");
     const usernameInput = document.getElementById("username-input");
@@ -349,33 +1074,35 @@
       return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
     }
 
-    function applyThemeToPage(theme) {
+    function applyTheme(theme) {
       const merged = { ...DEFAULT_THEME, ...(theme || {}) };
-      activeTheme = merged;
+      currentTheme = merged;
       const root = document.documentElement.style;
       root.setProperty("--accent", merged.accent);
-      root.setProperty("--accent-hover", darkenHex(merged.accent, 24));
+      root.setProperty("--accent-hover", darkenHex(merged.accent, 22));
       root.setProperty("--grad-start", merged.gradStart);
       root.setProperty("--grad-end", merged.gradEnd);
       root.setProperty("--grad-angle", `${merged.gradAngle}deg`);
     }
 
-    // 1. FORCE LOWERCASE & VALIDATE DISCORD-STYLE USERNAMES
+    // Lowercase-only username input
     usernameInput.addEventListener("input", () => {
       usernameInput.value = usernameInput.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
     });
 
-    document.getElementById("toggle-auth-btn").addEventListener("click", () => {
+    document.getElementById("auth-switch-btn").addEventListener("click", () => {
       isSignUp = !isSignUp;
       authError.textContent = "";
-      document.getElementById("auth-title").textContent = isSignUp ? "Create an account" : "Welcome back!";
-      document.getElementById("auth-subtitle").textContent = isSignUp ? "Pick a unique lowercase username." : "Sign in to Chat with your username.";
-      document.getElementById("auth-submit-btn").textContent = isSignUp ? "Sign Up" : "Log In";
-      document.getElementById("toggle-auth-btn").textContent = isSignUp ? "Already have an account? Log in" : "Need an account? Sign up";
+      document.getElementById("auth-title").textContent = isSignUp ? "Create account" : "Sign in";
+      document.getElementById("auth-sub").textContent = isSignUp
+        ? "Choose a lowercase username that isn't taken."
+        : "Enter your lowercase username and password.";
+      document.getElementById("auth-submit").textContent = isSignUp ? "Create account" : "Continue";
+      document.getElementById("auth-switch-text").textContent = isSignUp ? "Already have an account?" : "No account yet?";
+      document.getElementById("auth-switch-btn").textContent = isSignUp ? "Sign in" : "Create one";
       document.getElementById("username-hint").style.display = isSignUp ? "block" : "none";
     });
 
-    // 2. SIGN UP / LOGIN HANDLER (MINECRAFT STYLE)
     document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       authError.textContent = "";
@@ -383,294 +1110,558 @@
       const password = passwordInput.value;
 
       if (!/^[a-z0-9_]{3,16}$/.test(username)) {
-        authError.textContent = "Username must be 3–16 lowercase letters, numbers, or _";
+        authError.textContent = "Username must be 3–16 lowercase letters, numbers, or underscores.";
         return;
       }
 
-      const fakeEmail = `${username}@schoolchat.local`;
+      const internalEmail = `${username}@schoolchat.local`;
 
       try {
         if (isSignUp) {
-          const nameSnap = await get(ref(db, `usernames/${username}`));
-          if (nameSnap.exists()) {
-            authError.textContent = "That username is already taken!";
+          const existing = await get(ref(db, `usernames/${username}`));
+          if (existing.exists()) {
+            authError.textContent = "That username is already taken.";
             return;
           }
-
-          const cred = await createUserWithEmailAndPassword(auth, fakeEmail, password);
+          const cred = await createUserWithEmailAndPassword(auth, internalEmail, password);
           await set(ref(db, `usernames/${username}`), cred.user.uid);
           await set(ref(db, `users/${cred.user.uid}`), {
-            username: username,
+            username,
             avatar: "",
             theme: DEFAULT_THEME
           });
         } else {
-          await signInWithEmailAndPassword(auth, fakeEmail, password);
+          await signInWithEmailAndPassword(auth, internalEmail, password);
         }
       } catch (err) {
-        authError.textContent = err.message.replace("Firebase: ", "");
+        authError.textContent = err.message.replace(/^Firebase:\s*/i, "");
       }
     });
 
     document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
 
-    // 3. AUTH STATE LISTENER
     onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        currentUser = user;
-        currentUsername = user.email.split("@")[0];
-        document.getElementById("my-username").textContent = currentUsername;
-        document.getElementById("my-avatar-fallback").textContent = currentUsername[0].toUpperCase();
-
-        authScreen.style.display = "none";
-        appScreen.style.display = "grid";
-
-        const generalSnap = await get(ref(db, "rooms/general"));
-        if (!generalSnap.exists()) {
-          await set(ref(db, "rooms/general"), { name: "general", isPrivate: false });
-        }
-
-        listenToUsers();
-        listenToRooms();
-        switchRoom("general", "general");
-      } else {
+      if (!user) {
         currentUser = null;
-        applyThemeToPage(DEFAULT_THEME);
+        currentUsername = "";
+        if (activeMessagesRef) off(activeMessagesRef);
+        applyTheme(DEFAULT_THEME);
         authScreen.style.display = "flex";
         appScreen.style.display = "none";
+        return;
       }
+
+      currentUser = user;
+      currentUsername = user.email.split("@")[0];
+      document.getElementById("my-username").textContent = currentUsername;
+      document.getElementById("my-avatar-init").textContent = currentUsername[0].toUpperCase();
+
+      authScreen.style.display = "none";
+      appScreen.style.display = "grid";
+
+      const genSnap = await get(ref(db, "rooms/general"));
+      if (!genSnap.exists()) {
+        await set(ref(db, "rooms/general"), {
+          name: "general",
+          isPrivate: false,
+          createdBy: "system"
+        });
+      }
+
+      listenUsers();
+      listenRooms();
+      selectRoom("general");
     });
 
-    // 4. LOAD ALL USERS (FOR AVATARS & THEME)
-    function listenToUsers() {
+    function renderAvatarEl(elFallback, elImg, avatarUrl, letter) {
+      if (avatarUrl) {
+        elImg.src = avatarUrl;
+        elImg.style.display = "inline-flex";
+        elFallback.style.display = "none";
+      } else {
+        elImg.style.display = "none";
+        elFallback.style.display = "inline-flex";
+        elFallback.textContent = (letter || "?").toUpperCase();
+      }
+    }
+
+    function listenUsers() {
       onValue(ref(db, "users"), (snap) => {
-        usersCache = snap.val() || {};
-        const me = usersCache[currentUser.uid];
+        usersMap = snap.val() || {};
+        const me = usersMap[currentUser?.uid];
         if (me) {
-          if (me.avatar) {
-            document.getElementById("my-avatar-img").src = me.avatar;
-            document.getElementById("my-avatar-img").style.display = "block";
-            document.getElementById("my-avatar-fallback").style.display = "none";
-          }
-          if (me.theme) {
-            applyThemeToPage(me.theme);
-          }
+          renderAvatarEl(
+            document.getElementById("my-avatar-init"),
+            document.getElementById("my-avatar-img"),
+            me.avatar,
+            currentUsername[0]
+          );
+          if (me.theme) applyTheme(me.theme);
+        }
+        renderMembersDrawer();
+        if (activeRoomId && roomsMap[activeRoomId]) {
+          subscribeMessages(activeRoomId);
         }
       });
     }
 
-    // 5. COLOR & GRADIENT MODAL LOGIC
-    const themeModal = document.getElementById("theme-modal");
-    const accentInput = document.getElementById("accent-color-input");
-    const gradStartInput = document.getElementById("grad-start-input");
-    const gradEndInput = document.getElementById("grad-end-input");
-    const gradAngleInput = document.getElementById("grad-angle-input");
-    const angleReadout = document.getElementById("angle-readout");
-    const gradientPreview = document.getElementById("gradient-preview");
-
-    function syncThemeInputsFromState(theme) {
-      accentInput.value = theme.accent;
-      gradStartInput.value = theme.gradStart;
-      gradEndInput.value = theme.gradEnd;
-      gradAngleInput.value = theme.gradAngle;
-      angleReadout.textContent = theme.gradAngle;
-      gradientPreview.style.background = `linear-gradient(${theme.gradAngle}deg, ${theme.gradStart}, ${theme.gradEnd})`;
+    function canAccessRoom(room) {
+      if (!room) return false;
+      if (!room.isPrivate) return true;
+      return Boolean(room.members && room.members[currentUsername]);
     }
 
-    function openThemeModal() {
-      syncThemeInputsFromState(activeTheme);
-      themeModal.style.display = "flex";
-    }
-
-    function livePreviewTheme() {
-      const draft = {
-        accent: accentInput.value,
-        gradStart: gradStartInput.value,
-        gradEnd: gradEndInput.value,
-        gradAngle: Number(gradAngleInput.value)
-      };
-      angleReadout.textContent = draft.gradAngle;
-      gradientPreview.style.background = `linear-gradient(${draft.gradAngle}deg, ${draft.gradStart}, ${draft.gradEnd})`;
-      applyThemeToPage(draft);
-    }
-
-    document.getElementById("open-theme-btn").onclick = openThemeModal;
-    document.getElementById("open-theme-footer-btn").onclick = openThemeModal;
-    document.getElementById("close-theme-btn").onclick = () => {
-      const saved = (usersCache[currentUser?.uid]?.theme) || DEFAULT_THEME;
-      applyThemeToPage(saved);
-      themeModal.style.display = "none";
-    };
-
-    document.getElementById("reset-theme-btn").onclick = () => {
-      syncThemeInputsFromState(DEFAULT_THEME);
-      applyThemeToPage(DEFAULT_THEME);
-    };
-
-    [accentInput, gradStartInput, gradEndInput, gradAngleInput].forEach((el) => {
-      el.addEventListener("input", livePreviewTheme);
-    });
-
-    document.getElementById("save-theme-btn").onclick = async () => {
-      const nextTheme = {
-        accent: accentInput.value,
-        gradStart: gradStartInput.value,
-        gradEnd: gradEndInput.value,
-        gradAngle: Number(gradAngleInput.value)
-      };
-      applyThemeToPage(nextTheme);
-      if (currentUser) {
-        await update(ref(db, `users/${currentUser.uid}`), { theme: nextTheme });
-      }
-      themeModal.style.display = "none";
-    };
-
-    // 6. LOAD ROOMS & GROUP CHATS
-    function listenToRooms() {
+    function listenRooms() {
       onValue(ref(db, "rooms"), (snap) => {
-        const rooms = snap.val() || {};
-        const container = document.getElementById("rooms-container");
-        container.innerHTML = "";
+        roomsMap = snap.val() || {};
+        renderRoomsSidebar();
 
-        Object.entries(rooms).forEach(([id, room]) => {
-          const isAllowed = !room.isPrivate || (room.members && room.members[currentUsername]);
-          if (!isAllowed) return;
-
-          const div = document.createElement("div");
-          div.className = `channel-item ${id === activeRoomId ? "active" : ""}`;
-          div.innerHTML = `<span>${room.isPrivate ? "🔒" : "#"}</span> ${room.name}`;
-          div.onclick = () => switchRoom(id, room.name);
-          container.appendChild(div);
-        });
+        if (!canAccessRoom(roomsMap[activeRoomId])) {
+          selectRoom("general");
+        } else {
+          updateRoomHeader(roomsMap[activeRoomId]);
+          renderMembersDrawer();
+        }
       });
     }
 
-    // 7. SWITCH ROOMS & RENDER MESSAGES
-    function switchRoom(roomId, roomName) {
-      if (activeMessagesRef) off(activeMessagesRef);
+    function renderRoomsSidebar() {
+      const list = document.getElementById("rooms-list");
+      list.innerHTML = "";
+
+      Object.entries(roomsMap).forEach(([id, room]) => {
+        if (!canAccessRoom(room)) return;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `room-item ${id === activeRoomId ? "active" : ""}`;
+
+        const memberCount = room.isPrivate && room.members ? Object.keys(room.members).length : null;
+        const countHtml = memberCount !== null ? `<span class="room-count mono">${memberCount}</span>` : "";
+
+        btn.innerHTML = `
+          <span class="room-label">
+            <span class="room-prefix mono">${room.isPrivate ? "·" : "#"}</span>
+            <span>${escapeHtml(room.name)}</span>
+          </span>
+          ${countHtml}
+        `;
+        btn.addEventListener("click", () => selectRoom(id));
+        list.appendChild(btn);
+      });
+    }
+
+    function updateRoomHeader(room) {
+      if (!room) return;
+      document.getElementById("header-prefix").textContent = room.isPrivate ? "·" : "#";
+      document.getElementById("header-room-name").textContent = room.name;
+      document.getElementById("header-room-badge").textContent = room.isPrivate ? "private group" : "public";
+      document.getElementById("message-input").placeholder = `Message ${room.isPrivate ? "" : "#"}${room.name}`;
+    }
+
+    function selectRoom(roomId) {
       activeRoomId = roomId;
-      document.getElementById("current-room-name").textContent = roomName;
-      document.getElementById("message-input").placeholder = `Message #${roomName}`;
+      const room = roomsMap[roomId];
+      if (room) updateRoomHeader(room);
+      renderRoomsSidebar();
+      renderMembersDrawer();
+      subscribeMessages(roomId);
+    }
 
-      listenToRooms();
-
-      const messagesBox = document.getElementById("messages-box");
+    function subscribeMessages(roomId) {
+      if (activeMessagesRef) off(activeMessagesRef);
       activeMessagesRef = ref(db, `messages/${roomId}`);
+      const scrollEl = document.getElementById("messages-scroll");
 
       onValue(activeMessagesRef, (snap) => {
-        messagesBox.innerHTML = "";
-        const msgs = snap.val() || {};
+        const raw = snap.val() || {};
+        const entries = Object.values(raw);
+        scrollEl.innerHTML = "";
 
-        Object.values(msgs).forEach((m) => {
-          const senderData = usersCache[m.uid] || {};
-          const avatarUrl = senderData.avatar;
-          const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "";
+        if (entries.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No messages here yet.";
+          scrollEl.appendChild(empty);
+          return;
+        }
 
-          const msgEl = document.createElement("div");
-          msgEl.className = "msg";
+        let prevUid = null;
+        let prevTime = 0;
+        let currentGroupBody = null;
 
-          const avatarHtml = avatarUrl
-            ? `<img class="avatar" src="${avatarUrl}" />`
-            : `<div class="avatar">${m.username[0].toUpperCase()}</div>`;
+        entries.forEach((m) => {
+          const ts = typeof m.timestamp === "number" ? m.timestamp : 0;
+          const timeStr = ts ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+          const sameSenderWindow = prevUid === m.uid && ts && prevTime && (ts - prevTime < 5 * 60 * 1000);
 
-          msgEl.innerHTML = `
-            ${avatarHtml}
-            <div class="msg-content">
-              <div class="msg-header">
-                <span class="msg-author">${m.username}</span>
-                <span class="msg-time">${timeStr}</span>
-              </div>
-              <div class="msg-text"></div>
-            </div>
-          `;
-          msgEl.querySelector(".msg-text").textContent = m.text;
-          messagesBox.appendChild(msgEl);
+          if (sameSenderWindow && currentGroupBody) {
+            const line = document.createElement("div");
+            line.className = "msg-line continued";
+            line.textContent = m.text;
+            currentGroupBody.appendChild(line);
+          } else {
+            const group = document.createElement("div");
+            group.className = "msg-group";
+
+            const sender = usersMap[m.uid] || {};
+            const av = document.createElement("div");
+            av.className = "avatar";
+            if (sender.avatar) {
+              const img = document.createElement("img");
+              img.src = sender.avatar;
+              img.alt = "";
+              img.className = "avatar";
+              av.replaceWith(img);
+            } else {
+              av.textContent = (m.username || "?")[0].toUpperCase();
+            }
+
+            const body = document.createElement("div");
+            body.className = "msg-body";
+
+            const meta = document.createElement("div");
+            meta.className = "msg-meta";
+
+            const author = document.createElement("span");
+            author.className = "msg-author mono";
+            author.textContent = m.username || "unknown";
+
+            const timeSpan = document.createElement("span");
+            timeSpan.className = "msg-time";
+            timeSpan.textContent = timeStr;
+
+            const line = document.createElement("div");
+            line.className = "msg-line";
+            line.textContent = m.text;
+
+            meta.append(author, timeSpan);
+            body.append(meta, line);
+            group.append(group.firstChild || av, body);
+            scrollEl.appendChild(group);
+
+            currentGroupBody = body;
+          }
+
+          prevUid = m.uid;
+          prevTime = ts;
         });
 
-        messagesBox.scrollTop = messagesBox.scrollHeight;
+        scrollEl.scrollTop = scrollEl.scrollHeight;
       });
     }
 
-    // 8. SEND MESSAGE
     document.getElementById("message-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("message-input");
       const text = input.value.trim();
-      if (!text) return;
+      if (!text || !currentUser || !activeRoomId) return;
 
       input.value = "";
       await push(ref(db, `messages/${activeRoomId}`), {
         uid: currentUser.uid,
         username: currentUsername,
-        text: text,
+        text,
         timestamp: serverTimestamp()
       });
     });
 
-    // 9. CREATE GROUP CHAT MODAL
-    const groupModal = document.getElementById("group-modal");
-    const newRoomInput = document.getElementById("new-room-name");
-    newRoomInput.addEventListener("input", () => {
-      newRoomInput.value = newRoomInput.value.toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    // MEMBERS & GROUP MANAGEMENT DRAWER
+    const drawer = document.getElementById("members-drawer");
+    document.getElementById("toggle-members-btn").addEventListener("click", () => {
+      drawer.classList.toggle("open");
+      renderMembersDrawer();
+    });
+    document.getElementById("close-drawer-btn").addEventListener("click", () => {
+      drawer.classList.remove("open");
     });
 
-    document.getElementById("open-group-modal").onclick = () => groupModal.style.display = "flex";
-    document.getElementById("close-group-modal").onclick = () => groupModal.style.display = "none";
+    function renderMembersDrawer() {
+      const list = document.getElementById("members-list");
+      const addBox = document.getElementById("add-member-box");
+      const footer = document.getElementById("room-actions-footer");
+      const leaveBtn = document.getElementById("leave-group-btn");
+      const deleteBtn = document.getElementById("delete-group-btn");
 
-    document.getElementById("create-room-btn").onclick = async () => {
-      const name = newRoomInput.value.trim();
-      if (!name) return;
+      const room = roomsMap[activeRoomId];
+      if (!room) return;
 
-      const rawMembers = document.getElementById("new-room-members").value.toLowerCase();
-      const memberList = rawMembers.split(",").map(s => s.trim()).filter(Boolean);
+      list.innerHTML = "";
 
-      const isPrivate = memberList.length > 0;
-      const membersObj = {};
-      if (isPrivate) {
-        membersObj[currentUsername] = true;
-        memberList.forEach(u => membersObj[u] = true);
+      if (!room.isPrivate) {
+        const note = document.createElement("div");
+        note.className = "field-hint";
+        note.style.marginTop = "0";
+        note.textContent = "Public room — visible to all signed-in members.";
+        list.appendChild(note);
+        addBox.style.display = "none";
+        footer.style.display = "none";
+        return;
       }
 
-      const newRoomRef = push(ref(db, "rooms"));
-      await set(newRoomRef, {
-        name: name,
-        isPrivate: isPrivate,
-        members: isPrivate ? membersObj : null
+      const memberNames = Object.keys(room.members || {});
+      memberNames.forEach((uname) => {
+        const userEntry = Object.values(usersMap).find((u) => u.username === uname);
+        const row = document.createElement("div");
+        row.className = "member-row";
+
+        const left = document.createElement("div");
+        left.className = "member-left";
+
+        if (userEntry && userEntry.avatar) {
+          const img = document.createElement("img");
+          img.src = userEntry.avatar;
+          img.alt = "";
+          img.className = "avatar avatar-sm";
+          left.appendChild(img);
+        } else {
+          const init = document.createElement("span");
+          init.className = "avatar avatar-sm";
+          init.textContent = uname[0].toUpperCase();
+          left.appendChild(init);
+        }
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "member-name mono";
+        nameSpan.textContent = uname;
+        left.appendChild(nameSpan);
+
+        const roleSpan = document.createElement("span");
+        roleSpan.className = "member-role";
+        roleSpan.textContent = room.createdBy === uname ? "owner" : "";
+
+        row.append(left, roleSpan);
+        list.appendChild(row);
       });
 
-      newRoomInput.value = "";
+      const isOwner = room.createdBy === currentUsername || room.createdByUid === currentUser?.uid;
+      addBox.style.display = isOwner ? "block" : "none";
+      footer.style.display = "flex";
+      leaveBtn.style.display = isOwner ? "none" : "inline-flex";
+      deleteBtn.style.display = isOwner ? "inline-flex" : "none";
+    }
+
+    const addMemberInput = document.getElementById("add-member-input");
+    addMemberInput.addEventListener("input", () => {
+      addMemberInput.value = addMemberInput.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+    });
+
+    document.getElementById("add-member-btn").addEventListener("click", async () => {
+      const target = addMemberInput.value.trim();
+      if (!target || !activeRoomId) return;
+      const exists = await get(ref(db, `usernames/${target}`));
+      if (!exists.exists()) {
+        alert("Username not found.");
+        return;
+      }
+      await set(ref(db, `rooms/${activeRoomId}/members/${target}`), true);
+      addMemberInput.value = "";
+    });
+
+    document.getElementById("leave-group-btn").addEventListener("click", async () => {
+      if (!activeRoomId || activeRoomId === "general") return;
+      await remove(ref(db, `rooms/${activeRoomId}/members/${currentUsername}`));
+      selectRoom("general");
+    });
+
+    document.getElementById("delete-group-btn").addEventListener("click", async () => {
+      if (!activeRoomId || activeRoomId === "general") return;
+      const room = roomsMap[activeRoomId];
+      if (!confirm(`Delete #${room?.name || "this group"} and all its messages?`)) return;
+      const targetId = activeRoomId;
+      selectRoom("general");
+      await remove(ref(db, `messages/${targetId}`));
+      await remove(ref(db, `rooms/${targetId}`));
+    });
+
+    // CREATE GROUP / CHANNEL MODAL
+    const groupModal = document.getElementById("group-modal");
+    const newRoomName = document.getElementById("new-room-name");
+    newRoomName.addEventListener("input", () => {
+      newRoomName.value = newRoomName.value.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    });
+
+    document.getElementById("open-create-group").addEventListener("click", () => groupModal.classList.add("open"));
+    document.getElementById("close-group-modal").addEventListener("click", () => groupModal.classList.remove("open"));
+    document.getElementById("cancel-group-btn").addEventListener("click", () => groupModal.classList.remove("open"));
+
+    document.getElementById("confirm-create-group").addEventListener("click", async () => {
+      const name = newRoomName.value.trim();
+      if (!name || !currentUser) return;
+
+      const rawMembers = document.getElementById("new-room-members").value.toLowerCase();
+      const invited = rawMembers
+        .split(",")
+        .map((s) => s.trim().replace(/[^a-z0-9_]/g, ""))
+        .filter(Boolean);
+
+      const isPrivate = invited.length > 0;
+      const members = {};
+      if (isPrivate) {
+        members[currentUsername] = true;
+        invited.forEach((u) => { members[u] = true; });
+      }
+
+      const roomRef = push(ref(db, "rooms"));
+      await set(roomRef, {
+        name,
+        isPrivate,
+        createdBy: currentUsername,
+        createdByUid: currentUser.uid,
+        members: isPrivate ? members : null
+      });
+
+      newRoomName.value = "";
       document.getElementById("new-room-members").value = "";
-      groupModal.style.display = "none";
-      switchRoom(newRoomRef.key, name);
+      groupModal.classList.remove("open");
+      selectRoom(roomRef.key);
+    });
+
+    // THEME MODAL
+    const themeModal = document.getElementById("theme-modal");
+    const accentPicker = document.getElementById("theme-accent");
+    const gradStartPicker = document.getElementById("theme-grad-start");
+    const gradEndPicker = document.getElementById("theme-grad-end");
+    const angleSlider = document.getElementById("theme-angle");
+    const angleVal = document.getElementById("theme-angle-val");
+    const swatch = document.getElementById("theme-swatch");
+
+    function syncThemeModal(t) {
+      accentPicker.value = t.accent;
+      gradStartPicker.value = t.gradStart;
+      gradEndPicker.value = t.gradEnd;
+      angleSlider.value = t.gradAngle;
+      angleVal.textContent = t.gradAngle;
+      swatch.style.background = `linear-gradient(${t.gradAngle}deg, ${t.gradStart}, ${t.gradEnd})`;
+    }
+
+    function openThemeModal() {
+      syncThemeModal(currentTheme);
+      themeModal.classList.add("open");
+    }
+
+    function previewThemeModal() {
+      const draft = {
+        accent: accentPicker.value,
+        gradStart: gradStartPicker.value,
+        gradEnd: gradEndPicker.value,
+        gradAngle: Number(angleSlider.value)
+      };
+      angleVal.textContent = draft.gradAngle;
+      swatch.style.background = `linear-gradient(${draft.gradAngle}deg, ${draft.gradStart}, ${draft.gradEnd})`;
+      applyTheme(draft);
+    }
+
+    document.getElementById("open-theme-top").addEventListener("click", openThemeModal);
+    document.getElementById("open-theme-footer-btn").addEventListener("click", openThemeModal);
+
+    const closeAndRevertTheme = () => {
+      const saved = usersMap[currentUser?.uid]?.theme || DEFAULT_THEME;
+      applyTheme(saved);
+      themeModal.classList.remove("open");
     };
 
-    // 10. PROFILE PICTURE UPLOAD & COMPRESSION
+    document.getElementById("close-theme-modal").addEventListener("click", closeAndRevertTheme);
+    document.getElementById("cancel-theme-btn").addEventListener("click", closeAndRevertTheme);
+    document.getElementById("reset-theme-btn").addEventListener("click", () => {
+      syncThemeModal(DEFAULT_THEME);
+      applyTheme(DEFAULT_THEME);
+    });
+
+    [accentPicker, gradStartPicker, gradEndPicker, angleSlider].forEach((el) => {
+      el.addEventListener("input", previewThemeModal);
+    });
+
+    document.getElementById("save-theme-btn").addEventListener("click", async () => {
+      const next = {
+        accent: accentPicker.value,
+        gradStart: gradStartPicker.value,
+        gradEnd: gradEndPicker.value,
+        gradAngle: Number(angleSlider.value)
+      };
+      applyTheme(next);
+      if (currentUser) {
+        await update(ref(db, `users/${currentUser.uid}`), { theme: next });
+      }
+      themeModal.classList.remove("open");
+    });
+
+    // PROFILE PICTURE MODAL
     const pfpModal = document.getElementById("pfp-modal");
-    document.getElementById("open-pfp-modal").onclick = () => pfpModal.style.display = "flex";
-    document.getElementById("close-pfp-modal").onclick = () => pfpModal.style.display = "none";
+    const pfpFile = document.getElementById("pfp-file");
 
-    document.getElementById("save-pfp-btn").onclick = () => {
-      const file = document.getElementById("pfp-file-input").files[0];
+    document.getElementById("open-pfp-btn").addEventListener("click", () => {
+      pendingAvatarDataUrl = undefined;
+      pfpFile.value = "";
+      const currentAvatar = usersMap[currentUser?.uid]?.avatar || "";
+      renderAvatarEl(
+        document.getElementById("pfp-preview-init"),
+        document.getElementById("pfp-preview-img"),
+        currentAvatar,
+        currentUsername[0]
+      );
+      pfpModal.classList.add("open");
+    });
+
+    const closePfpModal = () => {
+      pendingAvatarDataUrl = undefined;
+      pfpModal.classList.remove("open");
+    };
+
+    document.getElementById("close-pfp-modal").addEventListener("click", closePfpModal);
+    document.getElementById("cancel-pfp-btn").addEventListener("click", closePfpModal);
+
+    pfpFile.addEventListener("change", () => {
+      const file = pfpFile.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = (ev) => {
         const img = new Image();
-        img.onload = async () => {
+        img.onload = () => {
           const canvas = document.createElement("canvas");
           canvas.width = 96;
           canvas.height = 96;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, 96, 96);
-          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.7);
-
-          await set(ref(db, `users/${currentUser.uid}/avatar`), compressedDataUrl);
-          pfpModal.style.display = "none";
+          pendingAvatarDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          renderAvatarEl(
+            document.getElementById("pfp-preview-init"),
+            document.getElementById("pfp-preview-img"),
+            pendingAvatarDataUrl,
+            currentUsername[0]
+          );
         };
-        img.src = event.target.result;
+        img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
-    };
+    });
+
+    document.getElementById("remove-pfp-btn").addEventListener("click", () => {
+      pendingAvatarDataUrl = "";
+      renderAvatarEl(
+        document.getElementById("pfp-preview-init"),
+        document.getElementById("pfp-preview-img"),
+        "",
+        currentUsername[0]
+      );
+    });
+
+    document.getElementById("save-pfp-btn").addEventListener("click", async () => {
+      if (pendingAvatarDataUrl !== undefined && currentUser) {
+        await update(ref(db, `users/${currentUser.uid}`), { avatar: pendingAvatarDataUrl });
+      }
+      closePfpModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
   </script>
 </body>
 </html>
