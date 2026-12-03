@@ -58,7 +58,6 @@
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
-    /* SCROLLBARS */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
@@ -154,6 +153,13 @@
       margin-top: 5px;
     }
 
+    .field-error {
+      font-size: 11.5px;
+      color: #f87171;
+      margin-top: 5px;
+      min-height: 16px;
+    }
+
     .auth-error {
       min-height: 18px;
       font-size: 12.5px;
@@ -211,6 +217,12 @@
       height: 30px;
       padding: 0 10px;
       font-size: 12px;
+    }
+
+    .btn-xs {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11px;
     }
 
     .auth-switch {
@@ -272,6 +284,7 @@
     }
 
     .icon-btn {
+      position: relative;
       width: 28px;
       height: 28px;
       border-radius: var(--radius-sm);
@@ -290,6 +303,17 @@
       background: var(--surface-hover);
       color: var(--text-1);
       border-color: var(--border);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
     }
 
     .channels-scroll {
@@ -369,14 +393,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .me-trigger {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       padding: 4px 6px;
       border-radius: var(--radius-sm);
       border: none;
@@ -603,7 +627,7 @@
 
     /* RIGHT MEMBERS & GROUP PANEL */
     .members-drawer {
-      width: 236px;
+      width: 252px;
       background: var(--surface-1);
       border-left: 1px solid var(--border);
       display: none;
@@ -666,6 +690,7 @@
     .member-role {
       font-size: 10.5px;
       color: var(--text-3);
+      flex-shrink: 0;
     }
 
     .drawer-footer {
@@ -694,11 +719,19 @@
 
     .modal {
       width: 100%;
-      max-width: 390px;
+      max-width: 410px;
       background: var(--surface-1);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 20px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-scroll {
+      overflow-y: auto;
+      padding-right: 2px;
     }
 
     .modal-head {
@@ -706,6 +739,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
+      flex-shrink: 0;
     }
 
     .modal-head h3 {
@@ -718,7 +752,90 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 18px;
+      margin-top: 16px;
+      flex-shrink: 0;
+    }
+
+    /* FRIENDS PICKER & LIST */
+    .friend-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .friend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-0);
+      color: var(--text-2);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .friend-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-1);
+    }
+
+    .friend-chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-1);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-3);
+      color: var(--text-1);
+      border-color: var(--border);
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .inline-form input {
+      flex: 1;
+      height: 34px;
+      padding: 0 10px;
+      background: var(--surface-0);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-1);
+      font-size: 13px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .inline-form input:focus {
+      border-color: var(--accent);
     }
 
     .color-row {
@@ -780,7 +897,7 @@
 
     @media (max-width: 780px) {
       #app-screen { grid-template-columns: 64px minmax(0, 1fr) auto; }
-      .app-name, .section-heading, .room-label span:not(.room-prefix), .room-count, .me-meta, #open-theme-footer-btn {
+      .app-name, .section-heading, .room-label span:not(.room-prefix), .room-count, .me-meta, #open-theme-footer-btn, #open-friends-footer-btn {
         display: none;
       }
       .sidebar-top { justify-content: center; padding: 0 6px; }
@@ -834,6 +951,10 @@
       <div class="sidebar-top">
         <span class="app-name">Chat</span>
         <div class="top-actions">
+          <button type="button" class="icon-btn" id="open-friends-top" title="Friends & requests">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <span class="notif-dot" id="friends-notif-top"></span>
+          </button>
           <button type="button" class="icon-btn" id="open-theme-top" title="Color & gradient">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
           </button>
@@ -856,6 +977,10 @@
             <div class="me-name mono" id="my-username">—</div>
             <div class="me-sub"><span class="status-dot"></span><span>online</span></div>
           </div>
+        </button>
+        <button type="button" class="icon-btn" id="open-friends-footer-btn" title="Friends">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          <span class="notif-dot" id="friends-notif-footer"></span>
         </button>
         <button type="button" class="icon-btn" id="open-theme-footer-btn" title="Color & gradient">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
@@ -903,11 +1028,13 @@
         <div id="members-list"></div>
 
         <div id="add-member-box" style="display:none;">
-          <div class="field" style="margin-bottom:8px;">
-            <label for="add-member-input">Add username</label>
-            <input type="text" id="add-member-input" class="mono" placeholder="friend_name" style="height:32px;font-size:12.5px;" />
+          <div class="field" style="margin-bottom:6px;">
+            <label for="add-member-input">Add friend to group</label>
+            <input type="text" id="add-member-input" class="mono" placeholder="friend_username" style="height:32px;font-size:12.5px;" />
+            <div class="field-error" id="add-member-error"></div>
           </div>
           <button type="button" class="btn btn-ghost btn-sm btn-full" id="add-member-btn">Add to group</button>
+          <div class="field-hint" style="margin-top:8px;">Only users on your friends list can be added.</div>
         </div>
       </div>
 
@@ -918,6 +1045,36 @@
     </aside>
   </section>
 
+  <!-- MODAL: FRIENDS -->
+  <div class="modal-backdrop" id="friends-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Friends</h3>
+        <button type="button" class="icon-btn" id="close-friends-modal">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-friends-list">Friends (<span id="friends-count">0</span>)</button>
+        <button type="button" class="tab-btn" id="tab-friends-requests">Requests (<span id="requests-count">0</span>)</button>
+      </div>
+
+      <div class="modal-scroll">
+        <div id="friends-panel-list">
+          <form class="inline-form" id="add-friend-form">
+            <input type="text" id="add-friend-input" class="mono" placeholder="Add friend by username" autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Add</button>
+          </form>
+          <div class="field-error" id="friend-action-msg" style="margin-bottom:8px;margin-top:-6px;"></div>
+          <div id="friends-rows"></div>
+        </div>
+
+        <div id="friends-panel-requests" style="display:none;">
+          <div id="requests-rows"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CREATE GROUP / CHANNEL -->
   <div class="modal-backdrop" id="group-modal">
     <div class="modal">
@@ -926,16 +1083,19 @@
         <button type="button" class="icon-btn" id="close-group-modal">✕</button>
       </div>
 
-      <div class="field">
-        <label for="new-room-name">Room name</label>
-        <input type="text" id="new-room-name" class="mono" placeholder="study-group" />
-        <div class="field-hint">Lowercase letters, numbers, hyphens, or underscores.</div>
-      </div>
+      <div class="modal-scroll">
+        <div class="field">
+          <label for="new-room-name">Room name</label>
+          <input type="text" id="new-room-name" class="mono" placeholder="study-group" />
+          <div class="field-hint">Lowercase letters, numbers, hyphens, or underscores.</div>
+        </div>
 
-      <div class="field">
-        <label for="new-room-members">Invite usernames (comma-separated)</label>
-        <input type="text" id="new-room-members" class="mono" placeholder="leave empty for public" />
-        <div class="field-hint">Adding usernames makes this a private group chat.</div>
+        <div class="field">
+          <label>Invite friends (optional — creates a private group)</label>
+          <div class="friend-chips" id="create-group-friend-chips"></div>
+          <div class="field-hint" id="no-friends-hint" style="display:none;">Add friends first to invite people to a private group.</div>
+          <div class="field-error" id="create-group-error"></div>
+        </div>
       </div>
 
       <div class="modal-actions">
@@ -1053,10 +1213,15 @@
     let currentUsername = "";
     let usersMap = {};
     let roomsMap = {};
+    let friendsMap = {};
+    let incomingRequestsMap = {};
+    let selectedInviteFriends = new Set();
     let activeRoomId = "general";
     let activeMessagesRef = null;
+    let friendsRef = null;
+    let requestsRef = null;
     let currentTheme = { ...DEFAULT_THEME };
-    let pendingAvatarDataUrl = null;
+    let pendingAvatarDataUrl = undefined;
 
     // DOM Refs
     const authScreen = document.getElementById("auth-screen");
@@ -1085,9 +1250,13 @@
       root.setProperty("--grad-angle", `${merged.gradAngle}deg`);
     }
 
+    function sanitizeUsername(val) {
+      return val.toLowerCase().replace(/[^a-z0-9_]/g, "");
+    }
+
     // Lowercase-only username input
     usernameInput.addEventListener("input", () => {
-      usernameInput.value = usernameInput.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+      usernameInput.value = sanitizeUsername(usernameInput.value);
     });
 
     document.getElementById("auth-switch-btn").addEventListener("click", () => {
@@ -1144,7 +1313,11 @@
       if (!user) {
         currentUser = null;
         currentUsername = "";
+        friendsMap = {};
+        incomingRequestsMap = {};
         if (activeMessagesRef) off(activeMessagesRef);
+        if (friendsRef) off(friendsRef);
+        if (requestsRef) off(requestsRef);
         applyTheme(DEFAULT_THEME);
         authScreen.style.display = "flex";
         appScreen.style.display = "none";
@@ -1169,6 +1342,7 @@
       }
 
       listenUsers();
+      listenFriendsAndRequests();
       listenRooms();
       selectRoom("general");
     });
@@ -1185,6 +1359,21 @@
       }
     }
 
+    function createAvatarNode(username, sizeClass = "") {
+      const userEntry = Object.values(usersMap).find((u) => u.username === username);
+      if (userEntry && userEntry.avatar) {
+        const img = document.createElement("img");
+        img.src = userEntry.avatar;
+        img.alt = "";
+        img.className = `avatar ${sizeClass}`.trim();
+        return img;
+      }
+      const span = document.createElement("span");
+      span.className = `avatar ${sizeClass}`.trim();
+      span.textContent = (username || "?")[0].toUpperCase();
+      return span;
+    }
+
     function listenUsers() {
       onValue(ref(db, "users"), (snap) => {
         usersMap = snap.val() || {};
@@ -1199,10 +1388,37 @@
           if (me.theme) applyTheme(me.theme);
         }
         renderMembersDrawer();
+        renderFriendsModal();
         if (activeRoomId && roomsMap[activeRoomId]) {
           subscribeMessages(activeRoomId);
         }
       });
+    }
+
+    function listenFriendsAndRequests() {
+      if (friendsRef) off(friendsRef);
+      if (requestsRef) off(requestsRef);
+
+      friendsRef = ref(db, `friends/${currentUsername}`);
+      requestsRef = ref(db, `friendRequests/${currentUsername}`);
+
+      onValue(friendsRef, (snap) => {
+        friendsMap = snap.val() || {};
+        renderFriendsModal();
+        renderCreateGroupChips();
+      });
+
+      onValue(requestsRef, (snap) => {
+        incomingRequestsMap = snap.val() || {};
+        const reqCount = Object.keys(incomingRequestsMap).length;
+        document.getElementById("friends-notif-top").style.display = reqCount > 0 ? "block" : "none";
+        document.getElementById("friends-notif-footer").style.display = reqCount > 0 ? "block" : "none";
+        renderFriendsModal();
+      });
+    }
+
+    function isFriend(username) {
+      return Boolean(friendsMap && friendsMap[username]);
     }
 
     function canAccessRoom(room) {
@@ -1261,6 +1477,7 @@
 
     function selectRoom(roomId) {
       activeRoomId = roomId;
+      document.getElementById("add-member-error").textContent = "";
       const room = roomsMap[roomId];
       if (room) updateRoomHeader(room);
       renderRoomsSidebar();
@@ -1304,19 +1521,7 @@
             const group = document.createElement("div");
             group.className = "msg-group";
 
-            const sender = usersMap[m.uid] || {};
-            const av = document.createElement("div");
-            av.className = "avatar";
-            if (sender.avatar) {
-              const img = document.createElement("img");
-              img.src = sender.avatar;
-              img.alt = "";
-              img.className = "avatar";
-              av.replaceWith(img);
-            } else {
-              av.textContent = (m.username || "?")[0].toUpperCase();
-            }
-
+            const av = createAvatarNode(m.username);
             const body = document.createElement("div");
             body.className = "msg-body";
 
@@ -1337,7 +1542,7 @@
 
             meta.append(author, timeSpan);
             body.append(meta, line);
-            group.append(group.firstChild || av, body);
+            group.append(av, body);
             scrollEl.appendChild(group);
 
             currentGroupBody = body;
@@ -1366,7 +1571,162 @@
       });
     });
 
-    // MEMBERS & GROUP MANAGEMENT DRAWER
+    // FRIENDS MODAL
+    const friendsModal = document.getElementById("friends-modal");
+    const addFriendInput = document.getElementById("add-friend-input");
+    const friendActionMsg = document.getElementById("friend-action-msg");
+
+    function openFriendsModal(defaultTab = "friends") {
+      friendActionMsg.textContent = "";
+      addFriendInput.value = "";
+      switchFriendsTab(defaultTab);
+      renderFriendsModal();
+      friendsModal.classList.add("open");
+    }
+
+    function switchFriendsTab(tab) {
+      const isFriends = tab === "friends";
+      document.getElementById("tab-friends-list").classList.toggle("active", isFriends);
+      document.getElementById("tab-friends-requests").classList.toggle("active", !isFriends);
+      document.getElementById("friends-panel-list").style.display = isFriends ? "block" : "none";
+      document.getElementById("friends-panel-requests").style.display = isFriends ? "none" : "block";
+    }
+
+    document.getElementById("open-friends-top").addEventListener("click", () => {
+      const hasReqs = Object.keys(incomingRequestsMap).length > 0;
+      openFriendsModal(hasReqs ? "requests" : "friends");
+    });
+    document.getElementById("open-friends-footer-btn").addEventListener("click", () => {
+      const hasReqs = Object.keys(incomingRequestsMap).length > 0;
+      openFriendsModal(hasReqs ? "requests" : "friends");
+    });
+    document.getElementById("close-friends-modal").addEventListener("click", () => friendsModal.classList.remove("open"));
+    document.getElementById("tab-friends-list").addEventListener("click", () => switchFriendsTab("friends"));
+    document.getElementById("tab-friends-requests").addEventListener("click", () => switchFriendsTab("requests"));
+
+    addFriendInput.addEventListener("input", () => {
+      addFriendInput.value = sanitizeUsername(addFriendInput.value);
+    });
+
+    document.getElementById("add-friend-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      friendActionMsg.textContent = "";
+      const target = addFriendInput.value.trim();
+      if (!target) return;
+
+      if (target === currentUsername) {
+        friendActionMsg.textContent = "You can't add yourself.";
+        return;
+      }
+      if (isFriend(target)) {
+        friendActionMsg.textContent = `${target} is already your friend.`;
+        return;
+      }
+
+      const targetUser = await get(ref(db, `usernames/${target}`));
+      if (!targetUser.exists()) {
+        friendActionMsg.textContent = "Username not found.";
+        return;
+      }
+
+      await set(ref(db, `friendRequests/${target}/${currentUsername}`), true);
+      addFriendInput.value = "";
+      friendActionMsg.style.color = "#86efac";
+      friendActionMsg.textContent = `Friend request sent to ${target}.`;
+      setTimeout(() => { friendActionMsg.style.color = "#f87171"; }, 2500);
+    });
+
+    function renderFriendsModal() {
+      const friendNames = Object.keys(friendsMap || {});
+      const reqNames = Object.keys(incomingRequestsMap || {});
+
+      document.getElementById("friends-count").textContent = String(friendNames.length);
+      document.getElementById("requests-count").textContent = String(reqNames.length);
+
+      const listEl = document.getElementById("friends-rows");
+      listEl.innerHTML = "";
+
+      if (friendNames.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "field-hint";
+        empty.textContent = "No friends added yet.";
+        listEl.appendChild(empty);
+      } else {
+        friendNames.forEach((uname) => {
+          const row = document.createElement("div");
+          row.className = "member-row";
+
+          const left = document.createElement("div");
+          left.className = "member-left";
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "member-name mono";
+          nameSpan.textContent = uname;
+          left.append(createAvatarNode(uname, "avatar-sm"), nameSpan);
+
+          const remBtn = document.createElement("button");
+          remBtn.type = "button";
+          remBtn.className = "btn btn-ghost btn-xs";
+          remBtn.textContent = "Remove";
+          remBtn.addEventListener("click", async () => {
+            await remove(ref(db, `friends/${currentUsername}/${uname}`));
+            await remove(ref(db, `friends/${uname}/${currentUsername}`));
+          });
+
+          row.append(left, remBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      const reqEl = document.getElementById("requests-rows");
+      reqEl.innerHTML = "";
+
+      if (reqNames.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "field-hint";
+        empty.textContent = "No pending friend requests.";
+        reqEl.appendChild(empty);
+      } else {
+        reqNames.forEach((uname) => {
+          const row = document.createElement("div");
+          row.className = "member-row";
+
+          const left = document.createElement("div");
+          left.className = "member-left";
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "member-name mono";
+          nameSpan.textContent = uname;
+          left.append(createAvatarNode(uname, "avatar-sm"), nameSpan);
+
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.gap = "6px";
+
+          const acceptBtn = document.createElement("button");
+          acceptBtn.type = "button";
+          acceptBtn.className = "btn btn-primary btn-xs";
+          acceptBtn.textContent = "Accept";
+          acceptBtn.addEventListener("click", async () => {
+            await set(ref(db, `friends/${currentUsername}/${uname}`), true);
+            await set(ref(db, `friends/${uname}/${currentUsername}`), true);
+            await remove(ref(db, `friendRequests/${currentUsername}/${uname}`));
+          });
+
+          const declineBtn = document.createElement("button");
+          declineBtn.type = "button";
+          declineBtn.className = "btn btn-ghost btn-xs";
+          declineBtn.textContent = "Decline";
+          declineBtn.addEventListener("click", async () => {
+            await remove(ref(db, `friendRequests/${currentUsername}/${uname}`));
+          });
+
+          actions.append(acceptBtn, declineBtn);
+          row.append(left, actions);
+          reqEl.appendChild(row);
+        });
+      }
+    }
+
+    // MEMBERS, ADD FRIEND TO GROUP & KICK DRAWER
     const drawer = document.getElementById("members-drawer");
     document.getElementById("toggle-members-btn").addEventListener("click", () => {
       drawer.classList.toggle("open");
@@ -1399,42 +1759,42 @@
         return;
       }
 
+      const isOwner = room.createdBy === currentUsername || room.createdByUid === currentUser?.uid;
       const memberNames = Object.keys(room.members || {});
+
       memberNames.forEach((uname) => {
-        const userEntry = Object.values(usersMap).find((u) => u.username === uname);
         const row = document.createElement("div");
         row.className = "member-row";
 
         const left = document.createElement("div");
         left.className = "member-left";
-
-        if (userEntry && userEntry.avatar) {
-          const img = document.createElement("img");
-          img.src = userEntry.avatar;
-          img.alt = "";
-          img.className = "avatar avatar-sm";
-          left.appendChild(img);
-        } else {
-          const init = document.createElement("span");
-          init.className = "avatar avatar-sm";
-          init.textContent = uname[0].toUpperCase();
-          left.appendChild(init);
-        }
-
         const nameSpan = document.createElement("span");
         nameSpan.className = "member-name mono";
         nameSpan.textContent = uname;
-        left.appendChild(nameSpan);
+        left.append(createAvatarNode(uname, "avatar-sm"), nameSpan);
 
-        const roleSpan = document.createElement("span");
-        roleSpan.className = "member-role";
-        roleSpan.textContent = room.createdBy === uname ? "owner" : "";
+        row.appendChild(left);
 
-        row.append(left, roleSpan);
+        const isThisOwner = room.createdBy === uname;
+        if (isOwner && !isThisOwner && uname !== currentUsername) {
+          const kickBtn = document.createElement("button");
+          kickBtn.type = "button";
+          kickBtn.className = "btn btn-danger btn-xs";
+          kickBtn.textContent = "Kick";
+          kickBtn.addEventListener("click", async () => {
+            await remove(ref(db, `rooms/${activeRoomId}/members/${uname}`));
+          });
+          row.appendChild(kickBtn);
+        } else {
+          const roleSpan = document.createElement("span");
+          roleSpan.className = "member-role";
+          roleSpan.textContent = isThisOwner ? "owner" : "";
+          row.appendChild(roleSpan);
+        }
+
         list.appendChild(row);
       });
 
-      const isOwner = room.createdBy === currentUsername || room.createdByUid === currentUser?.uid;
       addBox.style.display = isOwner ? "block" : "none";
       footer.style.display = "flex";
       leaveBtn.style.display = isOwner ? "none" : "inline-flex";
@@ -1442,18 +1802,29 @@
     }
 
     const addMemberInput = document.getElementById("add-member-input");
+    const addMemberError = document.getElementById("add-member-error");
+
     addMemberInput.addEventListener("input", () => {
-      addMemberInput.value = addMemberInput.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+      addMemberInput.value = sanitizeUsername(addMemberInput.value);
+      addMemberError.textContent = "";
     });
 
     document.getElementById("add-member-btn").addEventListener("click", async () => {
       const target = addMemberInput.value.trim();
+      addMemberError.textContent = "";
       if (!target || !activeRoomId) return;
-      const exists = await get(ref(db, `usernames/${target}`));
-      if (!exists.exists()) {
-        alert("Username not found.");
+
+      if (!isFriend(target)) {
+        addMemberError.textContent = "You can only add people you're friends with.";
         return;
       }
+
+      const exists = await get(ref(db, `usernames/${target}`));
+      if (!exists.exists()) {
+        addMemberError.textContent = "Username not found.";
+        return;
+      }
+
       await set(ref(db, `rooms/${activeRoomId}/members/${target}`), true);
       addMemberInput.value = "";
     });
@@ -1467,7 +1838,7 @@
     document.getElementById("delete-group-btn").addEventListener("click", async () => {
       if (!activeRoomId || activeRoomId === "general") return;
       const room = roomsMap[activeRoomId];
-      if (!confirm(`Delete #${room?.name || "this group"} and all its messages?`)) return;
+      if (!confirm(`Delete ${room?.name || "this group"} and all its messages?`)) return;
       const targetId = activeRoomId;
       selectRoom("general");
       await remove(ref(db, `messages/${targetId}`));
@@ -1477,11 +1848,48 @@
     // CREATE GROUP / CHANNEL MODAL
     const groupModal = document.getElementById("group-modal");
     const newRoomName = document.getElementById("new-room-name");
+    const createGroupError = document.getElementById("create-group-error");
+
     newRoomName.addEventListener("input", () => {
       newRoomName.value = newRoomName.value.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      createGroupError.textContent = "";
     });
 
-    document.getElementById("open-create-group").addEventListener("click", () => groupModal.classList.add("open"));
+    function renderCreateGroupChips() {
+      const chipsWrap = document.getElementById("create-group-friend-chips");
+      const noFriendsHint = document.getElementById("no-friends-hint");
+      chipsWrap.innerHTML = "";
+
+      const friendNames = Object.keys(friendsMap || {});
+      noFriendsHint.style.display = friendNames.length === 0 ? "block" : "none";
+
+      friendNames.forEach((uname) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `friend-chip mono ${selectedInviteFriends.has(uname) ? "selected" : ""}`;
+        chip.textContent = uname;
+        chip.addEventListener("click", () => {
+          createGroupError.textContent = "";
+          if (selectedInviteFriends.has(uname)) {
+            selectedInviteFriends.delete(uname);
+            chip.classList.remove("selected");
+          } else {
+            selectedInviteFriends.add(uname);
+            chip.classList.add("selected");
+          }
+        });
+        chipsWrap.appendChild(chip);
+      });
+    }
+
+    function openCreateGroupModal() {
+      selectedInviteFriends.clear();
+      createGroupError.textContent = "";
+      renderCreateGroupChips();
+      groupModal.classList.add("open");
+    }
+
+    document.getElementById("open-create-group").addEventListener("click", openCreateGroupModal);
     document.getElementById("close-group-modal").addEventListener("click", () => groupModal.classList.remove("open"));
     document.getElementById("cancel-group-btn").addEventListener("click", () => groupModal.classList.remove("open"));
 
@@ -1489,11 +1897,13 @@
       const name = newRoomName.value.trim();
       if (!name || !currentUser) return;
 
-      const rawMembers = document.getElementById("new-room-members").value.toLowerCase();
-      const invited = rawMembers
-        .split(",")
-        .map((s) => s.trim().replace(/[^a-z0-9_]/g, ""))
-        .filter(Boolean);
+      const invited = Array.from(selectedInviteFriends);
+      for (const uname of invited) {
+        if (!isFriend(uname)) {
+          createGroupError.textContent = `You can only invite friends (${uname} is not on your friends list).`;
+          return;
+        }
+      }
 
       const isPrivate = invited.length > 0;
       const members = {};
@@ -1512,7 +1922,7 @@
       });
 
       newRoomName.value = "";
-      document.getElementById("new-room-members").value = "";
+      selectedInviteFriends.clear();
       groupModal.classList.remove("open");
       selectRoom(roomRef.key);
     });
